@@ -216,6 +216,12 @@ figure.recording[data-medium] figcaption::before {
 	vertical-align: 0.1em;
 }
 
+/* The recording that is playing (class set by /js/media-links.js). */
+figure.recording.playing {
+	background: color-mix(in srgb, var(--medium-color, var(--pico-primary)) 10%, transparent);
+	outline: 1px solid color-mix(in srgb, var(--medium-color, var(--pico-primary)) 45%, transparent);
+}
+
 figure.recording[data-medium="cylinder"] figcaption::before { content: "Cylinder"; }
 figure.recording[data-medium="disc"] figcaption::before { content: "Disc"; }
 figure.recording[data-medium="roll"] figcaption::before { content: "Piano roll"; }

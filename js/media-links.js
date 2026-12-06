@@ -5,7 +5,8 @@
 // autoplay with sound on a page someone has just arrived at, so when play() is
 // refused the figure gets a "Press play" hint instead.
 //
-// Also: starting one recording pauses any other one on the page.
+// Also: starting one recording pauses any other one on the page, and the
+// figure of the recording that is playing gets the class "playing".
 (function () {
 	const figures = document.querySelectorAll("figure.recording[id]");
 
@@ -68,6 +69,18 @@
 		},
 		true,
 	);
+
+	// Media events don't bubble, so listen in the capture phase.
+	for (const type of ["play", "pause", "ended", "emptied"]) {
+		document.addEventListener(
+			type,
+			(event) => {
+				const figure = event.target.closest?.("figure.recording");
+				if (figure) figure.classList.toggle("playing", type === "play");
+			},
+			true,
+		);
+	}
 
 	window.addEventListener("hashchange", playTarget);
 	if (document.readyState === "complete") {
