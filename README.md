@@ -122,7 +122,7 @@ uses media adds the matching script after `vendor.js`:
 and writes the player markup directly:
 
 ```html
-<audio-player><audio-skin><audio preload="none">
+<audio-player><audio-skin><audio preload="metadata">
   <source src="https://example.org/recording.mp3" type="audio/mpeg">
 </audio></audio-skin></audio-player>
 
@@ -131,8 +131,10 @@ and writes the player markup directly:
 </video-skin></video-player>
 ```
 
-- Use `preload="none"` on pages with many players, so nothing downloads
-  until someone presses play.
+- Use `preload="metadata"` so the player shows each recording's length
+  before it plays. With MP4/AAC encoded `+faststart` that is one small range
+  request per player. Use `preload="none"` instead for hosts where even that
+  is unwelcome; the length then shows as 0:00 until play.
 - Don't add `crossorigin="anonymous"` (the Video.js docs examples include
   it) unless the media host sends CORS headers. Plain cross-origin playback
   doesn't need it, and it breaks playback from hosts like the UCSB cylinder
