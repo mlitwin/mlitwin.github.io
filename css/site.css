@@ -15,6 +15,11 @@
 	--pico-primary-hover-underline: var(--pico-primary-hover);
 	--pico-primary-focus: rgba(15, 118, 110, 0.375);
 	--pico-primary-inverse: #ffffff;
+
+	--medium-cylinder: #92400e;
+	--medium-disc: #334155;
+	--medium-roll: #6d28d9;
+	--medium-text: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +39,11 @@
 		--pico-primary-hover-underline: var(--pico-primary-hover);
 		--pico-primary-focus: rgba(20, 184, 166, 0.375);
 		--pico-primary-inverse: #06211d;
+
+	--medium-cylinder: #f59e0b;
+	--medium-disc: #94a3b8;
+	--medium-roll: #a78bfa;
+	--medium-text: #101a1c;
 	}
 }
 
@@ -53,6 +63,11 @@
 	--pico-primary-hover-underline: var(--pico-primary-hover);
 	--pico-primary-focus: rgba(20, 184, 166, 0.375);
 	--pico-primary-inverse: #06211d;
+
+	--medium-cylinder: #f59e0b;
+	--medium-disc: #94a3b8;
+	--medium-roll: #a78bfa;
+	--medium-text: #101a1c;
 }
 
 main.container {
@@ -87,8 +102,27 @@ img {
 	border-top: 1px dashed var(--pico-muted-border-color);
 }
 
-.links-nextprev a:last-child {
+.links-nextprev > :last-child {
 	text-align: right;
+}
+
+/* Posts with "ai": true in config.json (see post-list-components.js). */
+.ai-label {
+	display: inline-block;
+	margin-left: 0.25em;
+	padding: 0 0.5em;
+	border: 1px solid var(--pico-muted-border-color);
+	border-radius: 1em;
+	color: var(--pico-muted-color);
+	font-size: 0.75em;
+	white-space: nowrap;
+	vertical-align: 0.1em;
+	cursor: help;
+}
+
+article header .ai-note {
+	margin-top: -0.5em;
+	font-style: italic;
 }
 
 .intro-with-image {
@@ -118,4 +152,87 @@ img {
 figure > blockquote {
 	margin-bottom: 0;
 	padding-bottom: calc(var(--pico-spacing) / 2)
+}
+
+/* Video.js players (see /lib/media-audio.js, /lib/media-video.js). The skins
+   read the inherited color-scheme Pico sets; only the accent is ours. */
+audio-skin, video-skin {
+	display: block;
+	width: 100%;
+	--media-accent-color: var(--pico-primary);
+	--media-accent-text-color: var(--pico-primary-inverse);
+}
+
+video-skin {
+	aspect-ratio: 16 / 9;
+}
+
+figure.recording {
+	margin-bottom: var(--pico-spacing);
+}
+
+figure.recording figcaption {
+	margin-bottom: 0.25em;
+	font-size: 0.9em;
+}
+
+/* Deep links to a recording (see /js/media-links.js). */
+figure.recording {
+	scroll-margin-top: 2em;
+}
+
+figure.recording:target {
+	background: var(--pico-primary-focus);
+}
+
+/* Recording medium: <figure class="recording" data-medium="cylinder|disc|roll">
+   gets a colored rule, a caption tag, and a matching player accent. */
+figure.recording[data-medium="cylinder"] { --medium-color: var(--medium-cylinder); }
+figure.recording[data-medium="disc"] { --medium-color: var(--medium-disc); }
+figure.recording[data-medium="roll"] { --medium-color: var(--medium-roll); }
+
+figure.recording[data-medium] {
+	--medium-text-color: var(--medium-text);
+	padding: 0.25em 0 0.25em 0.75em;
+	border-left: 4px solid var(--medium-color);
+	border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0;
+}
+
+figure.recording[data-medium] audio-skin {
+	--media-accent-color: var(--medium-color);
+	--media-accent-text-color: var(--medium-text-color);
+}
+
+figure.recording[data-medium] figcaption::before {
+	margin-right: 0.5em;
+	padding: 0 0.4em;
+	border-radius: 0.25em;
+	background: var(--medium-color);
+	color: var(--medium-text-color);
+	font-size: 0.75em;
+	font-weight: bold;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	vertical-align: 0.1em;
+}
+
+figure.recording[data-medium="cylinder"] figcaption::before { content: "Cylinder"; }
+figure.recording[data-medium="disc"] figcaption::before { content: "Disc"; }
+figure.recording[data-medium="roll"] figcaption::before { content: "Piano roll"; }
+
+.recording-link {
+	color: var(--pico-muted-color);
+	text-decoration: none;
+}
+
+.recording-link[data-status]::after {
+	content: " " attr(data-status);
+	font-size: 0.85em;
+}
+
+figure.recording.needs-play figcaption::after {
+	content: "Press play ▶";
+	display: block;
+	color: var(--pico-primary);
+	font-weight: bold;
 }

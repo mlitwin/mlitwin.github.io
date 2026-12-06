@@ -1,7 +1,8 @@
 // config.json is the single source of truth for each post's title, `date`
 // (publication — drives ordering) and optional `updated` (informational only,
 // never affects ordering). Posts are sorted newest-first here, so the file's
-// own order doesn't matter.
+// own order doesn't matter. A post with `"ai": true` is labelled
+// "Written with AI" wherever it is shown or linked.
 let configPromise;
 function getConfig() {
 	configPromise ??= fetch("/config.json")
@@ -25,12 +26,29 @@ async function findCurrentPost() {
 	return { posts, i, post: posts[i] };
 }
 
+// A subpage of a post: the post whose path the current page is under.
+async function findParentPost() {
+	const { posts } = await getConfig();
+	const here = normalizePath(location.pathname);
+	return posts.find((p) => here.startsWith(normalizePath(p.path)));
+}
+
+const AI_NOTE = "Researched and drafted with AI under human direction and review.";
+
+function aiLabel(post) {
+	return post.ai ? ` <span class="ai-label" title="${AI_NOTE}">Written with AI</span>` : "";
+}
+
+function aiNote(post) {
+	return post.ai ? `<p class="ai-note">${AI_NOTE}</p>` : "";
+}
+
 function timeTag(iso) {
 	return `<time datetime="${iso}">${formatDate(iso)}</time>`;
 }
 
 function postLink(post) {
-	return `<li><a href="${post.path}">${post.title}</a> — ${timeTag(post.date)}</li>`;
+	return `<li><a href="${post.path}">${post.title}</a>${aiLabel(post)} — ${timeTag(post.date)}</li>`;
 }
 
 function formatDate(iso) {
@@ -53,8 +71,22 @@ class PostArchive extends HTMLElement {
 	}
 }
 
+// <post-header> renders the post's title and dates. On a subpage of a post,
+// <post-header heading="…"> renders that heading and a link to the post.
 class PostHeader extends HTMLElement {
 	async connectedCallback() {
+		const heading = this.getAttribute("heading");
+		if (heading) {
+			const parent = await findParentPost();
+			if (!parent) return;
+			this.innerHTML = `
+				<header>
+					<h1>${heading}</h1>
+					<p>Part of <a href="${parent.path}">${parent.title}</a>.</p>
+					${aiNote(parent)}
+				</header>`;
+			return;
+		}
 		const { post } = await findCurrentPost();
 		if (!post) return;
 		const updated = post.updated
@@ -64,6 +96,7 @@ class PostHeader extends HTMLElement {
 			<header>
 				<h1>${post.title}</h1>
 				<p>${timeTag(post.date)}${updated}</p>
+				${aiNote(post)}
 			</header>`;
 	}
 }
@@ -77,8 +110,8 @@ class PostNav extends HTMLElement {
 		if (!prev && !next) return;
 		this.innerHTML = `
 			<nav class="links-nextprev">
-				${prev ? `<a href="${prev.path}">← ${prev.title}</a>` : "<span></span>"}
-				${next ? `<a href="${next.path}">${next.title} →</a>` : "<span></span>"}
+				${prev ? `<span><a href="${prev.path}">← ${prev.title}</a>${aiLabel(prev)}</span>` : "<span></span>"}
+				${next ? `<span><a href="${next.path}">${next.title} →</a>${aiLabel(next)}</span>` : "<span></span>"}
 			</nav>`;
 	}
 }
