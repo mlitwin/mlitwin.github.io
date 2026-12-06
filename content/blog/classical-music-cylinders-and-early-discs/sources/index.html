@@ -21,7 +21,9 @@
         source files. Each copy is downmixed to mono and set by a single gain to a common loudness (−23 LUFS, the EBU R128
         target), so recordings from different archives can be compared at the same level. Peaks are limited by at most
         6 dB; on these records the peaks are mostly clicks. Copies are re-encoded as AAC. Nothing else is changed: no
-        noise reduction, and no speed or pitch change except the corrections below. If a copy is unavailable, the player falls back to the source. Per-file gain
+        noise reduction, and no speed or pitch change except the corrections below. If a copy is unavailable, the player falls back to the source.
+        The Wendling Quartet and Berliner Trio-Vereinigung discs are the exception: they play directly from the Internet Archive,
+        unprocessed (see Licenses). Per-file gain
         and provenance are in the <a href="https://github.com/mlitwin/media">media repository</a>.</p>
 
       <h2>Speed corrections</h2>
@@ -54,6 +56,32 @@
         <li><strong>Brahms, Grieg, Rachmaninoff, Nikisch, Tamagno, Paoli, Patti:</strong>
           <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>. Public domain. The Tamagno and Patti transfers
           come by way of the Internet Archive; Tamagno's was edited by Adam Cuerden.</li>
+        <li><strong>Edison Diamond Discs:</strong> UCSB Library transfers, from the
+          <a href="https://adp.library.ucsb.edu/">Discography of American Historical Recordings</a> (DAHR) or its
+          <a href="https://archive.org/details/edison-recordings">Internet Archive mirror</a>. Recorded 1925 or earlier, so in the
+          US public domain; no license is stated for the transfers, so they are used on the same terms as UCSB's cylinders
+          (CC BY-NC, with credit). Each caption gives the take, from DAHR.</li>
+        <li><strong>Caruso, Battistini, Garden and Debussy, Moreschi:</strong> Gramophone &amp; Typewriter discs, 1902–04,
+          in the Internet Archive's <a href="https://archive.org/details/78-opera">78rpm Opera Collection</a>. Public domain.</li>
+        <li><strong>Wendling Quartet and Berliner Trio-Vereinigung:</strong> restored transfers by Andrew Hallifax for
+          <a href="https://archive.org/details/doginthemanger">DogintheManger Records</a> on the Internet Archive. The recordings are
+          public domain; the transfers carry no license, so they are linked and played from there, not copied.</li>
+      </ul>
+
+      <h2>Cylinder and disc: the same performance?</h2>
+      <p>From about 1915 Edison made its Blue Amberol cylinders from Diamond Disc recordings, and DAHR records which take
+        each cylinder came from. Takes recorded on the same day can still be different performances. To tell, each pair was
+        aligned by its harmony (chroma features and dynamic time warping) and the local tempo ratio measured over 16-second
+        windows: one performance keeps it constant (spread under 0.01), two performances let it wander. The script and full
+        results are in the media repository.</p>
+      <ul>
+        <li><strong>Same performance:</strong> Spalding, <em>Melody in F</em>, Blue Amberol 28285 and disc take A (spread
+          0.005); Couturier, Serenade, Blue Amberol 2945 and disc take A (0.008). For comparison, Spalding's 1911 Amberol
+          <em>Méditation</em> and its 1912 Blue Amberol reissue: 0.002.</li>
+        <li><strong>Same day, different performance:</strong> Spalding's takes A and B of <em>Melody in F</em> (0.034); Breeskin's two
+          takes of <em>Träumerei</em> (0.041).</li>
+        <li><strong>Different sessions:</strong> Belov's Air, disc take A (July 1918) and Blue Amberol 4010, take H (March
+          1919) (0.073); Spalding's 1911 and 1913 <em>Méditation</em> (0.11).</li>
       </ul>
 
       <h2>Salon Pieces</h2>
@@ -62,6 +90,8 @@
         <li><strong>Träumerei:</strong> UCSB keyword <code>traumerei</code>. Not online: Frederick W. Hager, violin, 1890s
           (Cylinder 13626). The 1911 song <em>Oh, Tiny, play that “Traumerei”</em> shows how familiar the tune was.</li>
         <li><strong>Spring Song:</strong> UCSB title <code>spring song</code>; Jukebox <code>spring song</code>.</li>
+        <li><strong>Edison discs:</strong> DAHR, by matrix, for performers already on the page; files from DAHR or the
+          Internet Archive's <code>edison-recordings</code> collection, whose file names end in the take letter.</li>
         <li><strong>Serenade:</strong> UCSB keywords <code>serenade schubert</code> and <code>standchen</code>; Jukebox
           <code>serenade</code>, composer Schubert. Not online: Leo Slezak, Edison, 1910 (Cylinder 19323).</li>
       </ul>
