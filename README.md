@@ -137,10 +137,13 @@ and writes the player markup directly:
   it) unless the media host sends CORS headers. Plain cross-origin playback
   doesn't need it, and it breaks playback from hosts like the UCSB cylinder
   bucket, which sends no CORS headers.
-- Stream from the source by default. To mirror a file as a backup, add a
-  second `<source>` pointing at a copy under the post's directory. The
-  browser tries sources in order and falls back if the first one fails to
-  load.
+- Media files live in a separate repo,
+  [mlitwin/media](https://github.com/mlitwin/media), served by GitHub Pages
+  at `https://antoninus.org/media/`. That keeps this repo small, and the media
+  repo holds the scripts that fetch and process the originals. List our copy
+  first and the original URL as a second `<source>`: the browser tries
+  sources in order and falls back if one fails to load. Use the absolute
+  `https://antoninus.org/media/…` URL so the dev server plays the same files.
 - **Deep links:** wrap a player in `<figure class="recording" id="…">`
   with a `<figcaption>`, and add `<script src="/js/media-links.js"></script>`
   after the media bundle. Each figure gets a "#" link that copies
