@@ -181,8 +181,18 @@ figure.recording {
 	scroll-margin-top: 2em;
 }
 
+/* Arriving by a deep link: a brief flash, so it doesn't outrank "playing". */
 figure.recording:target {
+	animation: recording-arrive 3s ease-out;
+}
+
+figure.recording.needs-play {
 	background: var(--pico-primary-focus);
+}
+
+@keyframes recording-arrive {
+	from { background: var(--pico-primary-focus); }
+	to { background: transparent; }
 }
 
 /* Recording medium: <figure class="recording" data-medium="cylinder|disc|roll">
@@ -216,10 +226,16 @@ figure.recording[data-medium] figcaption::before {
 	vertical-align: 0.1em;
 }
 
-/* The recording that is playing (class set by /js/media-links.js). */
+/* Playback state (classes set by /js/media-links.js): the recording that is
+   playing stands out in its medium color; one paused partway is marked faintly. */
+figure.recording.started {
+	background: color-mix(in srgb, var(--medium-color, var(--pico-primary)) 6%, transparent);
+}
+
 figure.recording.playing {
-	background: color-mix(in srgb, var(--medium-color, var(--pico-primary)) 10%, transparent);
-	outline: 1px solid color-mix(in srgb, var(--medium-color, var(--pico-primary)) 45%, transparent);
+	background: color-mix(in srgb, var(--medium-color, var(--pico-primary)) 16%, transparent);
+	outline: 2px solid var(--medium-color, var(--pico-primary));
+	outline-offset: -1px;
 }
 
 figure.recording[data-medium="cylinder"] figcaption::before { content: "Cylinder"; }
