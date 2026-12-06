@@ -22,7 +22,7 @@ npm start
 Two build steps, run in order (`npm run build` does both):
 
 - **`npm run build-lib`** (`scripts/build-lib.js`) — collects and bundles
-  third-party CSS/JS (PicoCSS, KaTeX, Prism, heading-anchors) from
+  third-party CSS/JS (PicoCSS, KaTeX, Prism, heading-anchors, Video.js) from
   `node_modules` into `lib/`. `lib/` is generated, gitignored, and rebuilt on
   every build — never hand-edit it.
 - **`npm run assemble`** (`scripts/assemble.js`) — copies `content/`, `lib/`,
@@ -96,6 +96,64 @@ KaTeX at runtime); code blocks are standard `<pre><code class="language-x">`
 (highlighted by Prism at runtime).
 
 To mark a revision, add `"updated": "YYYY-MM-DD"` to the post's entry.
+
+To mark a post as written with AI (researched and drafted with AI under human
+direction and review), add `"ai": true`. `<post-header>` then shows that
+statement under the dates, and `<recent-posts>`, `<post-archive>` and
+`<post-nav>` add a "Written with AI" label to links to the post.
+
+A post can have subpages in subdirectories of its own directory. They aren't
+in `config.json`; a subpage uses `<post-header heading="Subpage Title">`, which
+renders that heading, a "Part of" link to the post, and the post's AI statement
+if it has one. Include `/js/post-list-components.js` on the subpage.
+
+## Audio and video
+
+Players use [Video.js 10](https://videojs.org/docs/framework/html/reference/components/audio)
+(`@videojs/html`), bundled by `build-lib.js` into two opt-in files:
+`lib/media-audio.js` (~260 KB) and `lib/media-video.js` (~370 KB). They are
+kept out of `vendor.js` so posts without media don't pay for them. A page that
+uses media adds the matching script after `vendor.js`:
+
+```html
+<script src="/lib/media-audio.js"></script>
+```
+
+and writes the player markup directly:
+
+```html
+<audio-player><audio-skin><audio preload="none">
+  <source src="https://example.org/recording.mp3" type="audio/mpeg">
+</audio></audio-skin></audio-player>
+
+<video-player><video-skin>
+  <video src="https://example.org/clip.mp4" playsinline></video>
+</video-skin></video-player>
+```
+
+- Use `preload="none"` on pages with many players, so nothing downloads
+  until someone presses play.
+- Don't add `crossorigin="anonymous"` (the Video.js docs examples include
+  it) unless the media host sends CORS headers. Plain cross-origin playback
+  doesn't need it, and it breaks playback from hosts like the UCSB cylinder
+  bucket, which sends no CORS headers.
+- Stream from the source by default. To mirror a file as a backup, add a
+  second `<source>` pointing at a copy under the post's directory. The
+  browser tries sources in order and falls back if the first one fails to
+  load.
+- **Deep links:** wrap a player in `<figure class="recording" id="…">`
+  with a `<figcaption>`, and add `<script src="/js/media-links.js"></script>`
+  after the media bundle. Each figure gets a "#" link that copies
+  `page#id`. Opening that URL scrolls to the figure, highlights it
+  (`:target`), and tries `play()`. Browsers usually block autoplay with sound
+  for a visitor who has just arrived, so the figure then shows "Press play ▶".
+  The script also pauses other recordings when one starts.
+- **Medium:** add `data-medium="cylinder"`, `"disc"` or `"roll"` to a
+  `figure.recording` to get a colored rule, a caption tag and a matching
+  player accent (colors in `site.css`, `--medium-*`).
+- The skins follow Pico's `color-scheme`. `public/css/site.css` sets the
+  accent to `--pico-primary` and sizes `<audio-skin>`/`<video-skin>`
+  (16:9 for video).
 
 ## Checking for broken links
 

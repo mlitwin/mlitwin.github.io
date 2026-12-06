@@ -43,9 +43,12 @@ cpSync(
 // Order matters for cascade: pico first (base), then katex/prism on top. ---
 const katexCss = read("katex/dist/katex.min.css");
 const prismCss = read("prismjs/themes/prism-okaidia.css");
+// Video.js's global.css is tiny; it lets players reserve their layout before
+// the opt-in media-*.js bundles below upgrade the custom elements.
+const videojsGlobalCss = read("@videojs/html/dist/default/define/global.css");
 writeFileSync(
 	path.join(lib, "post.css"),
-	[picoCss, katexCss, prismCss].join("\n")
+	[picoCss, katexCss, prismCss, videojsGlobalCss].join("\n")
 );
 
 // --- vendor.js: katex + katex-auto-render + prism + heading-anchors,
@@ -95,6 +98,24 @@ const assignHeadingIds = `
 writeFileSync(
 	path.join(lib, "vendor.js"),
 	[katexJs, katexAutoRenderJs, prismJs, assignHeadingIds, headingAnchorsJs].join("\n;\n")
+);
+
+// --- media-audio.js / media-video.js: Video.js 10 player + default skin
+// (skin CSS is inlined in the JS). Opt-in per page, not part of vendor.js —
+// each is a few hundred KB and most posts have no media. ---
+writeFileSync(
+	path.join(lib, "media-audio.js"),
+	await bundleToString(`
+	import "@videojs/html/audio/player";
+	import "@videojs/html/audio/skin";
+`)
+);
+writeFileSync(
+	path.join(lib, "media-video.js"),
+	await bundleToString(`
+	import "@videojs/html/video/player";
+	import "@videojs/html/video/skin";
+`)
 );
 
 console.log("lib/ built.");

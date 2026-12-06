@@ -1,6 +1,12 @@
 {
 	"posts": [
 		{
+			"title": "Classical Music: Cylinders and Early Discs",
+			"date": "2026-12-05",
+			"ai": true,
+			"path": "/blog/classical-music-cylinders-and-early-discs/"
+		},
+		{
 			"title": "Attention Is All You Have",
 			"date": "2026-09-27",
 			"path": "/blog/attention-is-all-you-have/"
