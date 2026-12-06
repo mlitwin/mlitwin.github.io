@@ -86,6 +86,43 @@
 		);
 	}
 
+	// Speed corrections at play time. <source data-speed-cents="40"> plays that
+	// source 40 cents faster (negative: slower), speed and pitch together, as a
+	// faster or slower machine would: playbackRate with preservesPitch off. Unlike
+	// Web Audio this needs no CORS, so it works for audio played from another
+	// site. Our own copies are corrected when made and carry no attribute; if the
+	// player falls back to an original, the original's correction applies.
+	function applySpeed(element) {
+		const source = [...element.querySelectorAll("source")].find((s) => s.src === element.currentSrc);
+		const cents = Number(source?.dataset.speedCents) || 0;
+		const rate = 2 ** (cents / 1200);
+		element.preservesPitch = cents === 0;
+		if ("webkitPreservesPitch" in element) element.webkitPreservesPitch = cents === 0;
+		// load() resets playbackRate to defaultPlaybackRate, so set both.
+		element.defaultPlaybackRate = rate;
+		element.playbackRate = rate;
+		// The skin's rate button would show the correction ("1.02278×") and drop it
+		// when clicked, so a corrected player has none; its caption says why.
+		const button = element
+			.closest("audio-skin, video-skin")
+			?.shadowRoot?.querySelector("media-playback-rate-button");
+		if (button) button.style.display = cents ? "none" : "";
+	}
+	// Again on play, in case the skin rendered its button after the metadata came.
+	for (const type of ["loadedmetadata", "play"]) {
+		document.addEventListener(
+			type,
+			(event) => {
+				if (event.target.closest?.("figure.recording")) applySpeed(event.target);
+			},
+			true,
+		);
+	}
+	figures.forEach((figure) => {
+		const element = media(figure);
+		if (element && element.readyState >= 1) applySpeed(element);
+	});
+
 	window.addEventListener("hashchange", playTarget);
 	if (document.readyState === "complete") {
 		playTarget();

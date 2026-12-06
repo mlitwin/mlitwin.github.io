@@ -153,6 +153,13 @@ and writes the player markup directly:
   (`:target`), and tries `play()`. Browsers usually block autoplay with sound
   for a visitor who has just arrived, so the figure then shows "Press play ▶".
   The script also pauses other recordings when one starts.
+- **Speed correction at play time:** add `data-speed-cents="39"` to a
+  `<source>` and `media-links.js` plays that source 39 cents faster
+  (negative: slower), speed and pitch together: `playbackRate` with
+  `preservesPitch` off. It needs no CORS, so it works for audio played from
+  another site. The player's rate button is hidden on a corrected player.
+  Copies in the media repo are corrected when made, so tag only the
+  original `<source>`s (fallbacks, and figures marked `data-no-copy`).
 - **Medium:** add `data-medium="cylinder"`, `"disc"` or `"roll"` to a
   `figure.recording` to get a colored rule, a caption tag and a matching
   player accent (colors in `site.css`, `--medium-*`).
