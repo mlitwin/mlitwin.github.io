@@ -253,6 +253,12 @@ figure.recording:has(> .portraits) > figcaption { grid-area: caption; }
 figure.recording:has(> .portraits) > audio-player { grid-area: player; }
 figure.recording > .portraits { grid-area: portrait; align-self: center; }
 
+/* Each portrait links to its photograph on Wikimedia Commons, in a new tab. */
+figure.recording > .portraits a {
+	display: block;
+	width: fit-content;
+}
+
 figure.recording > .portraits img {
 	display: block;
 	width: 3.5rem;
@@ -262,13 +268,16 @@ figure.recording > .portraits img {
 }
 
 /* Two performers: smaller, overlapping diagonally. */
-figure.recording > .portraits:has(img + img) img {
+figure.recording > .portraits:has(a + a) img {
 	width: 2.25rem;
 }
 
-figure.recording > .portraits img + img {
+figure.recording > .portraits a + a {
 	position: relative;
 	margin: -0.875rem 0 0 1.25rem;
+}
+
+figure.recording > .portraits a + a img {
 	box-shadow: 0 0 0 2px var(--pico-background-color);
 }
 
@@ -279,8 +288,8 @@ figure.recording > .portraits img + img {
 	}
 
 	figure.recording > .portraits img { width: 2.5rem; }
-	figure.recording > .portraits:has(img + img) img { width: 1.625rem; }
-	figure.recording > .portraits img + img { margin: -0.625rem 0 0 0.875rem; }
+	figure.recording > .portraits:has(a + a) img { width: 1.625rem; }
+	figure.recording > .portraits a + a { margin: -0.625rem 0 0 0.875rem; }
 }
 
 figure.recording[data-medium="cylinder"] figcaption::before { content: "Cylinder"; }

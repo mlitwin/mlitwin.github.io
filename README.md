@@ -169,7 +169,7 @@ and writes the player markup directly:
   left of the caption and player, centered on them; two overlap diagonally.
   Recordings without one stay flush as before. Images are
   160×200 crops in the media repo (`https://antoninus.org/media/portraits/`),
-  with `alt=""` since the caption names the performer.
+  each wrapped in a link to its Commons page (`target="_blank"`).
 - The skins follow Pico's `color-scheme`. `public/css/site.css` sets the
   accent to `--pico-primary` and sizes `<audio-skin>`/`<video-skin>`
   (16:9 for video).
