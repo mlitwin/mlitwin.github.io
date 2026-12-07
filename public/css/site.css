@@ -238,6 +238,51 @@ figure.recording.playing {
 	outline-offset: -1px;
 }
 
+/* Performer portraits: <div class="portraits"> with one or two <img>, last in a
+   figure.recording, shown in a column left of the caption and player and
+   centered on them. On a phone the portrait sits beside the caption and the
+   player takes the full width. */
+figure.recording:has(> .portraits) {
+	display: grid;
+	grid-template-columns: 3.5rem minmax(0, 1fr);
+	grid-template-areas: "portrait caption" "portrait player";
+	column-gap: 0.75rem;
+}
+
+figure.recording:has(> .portraits) > figcaption { grid-area: caption; }
+figure.recording:has(> .portraits) > audio-player { grid-area: player; }
+figure.recording > .portraits { grid-area: portrait; align-self: center; }
+
+figure.recording > .portraits img {
+	display: block;
+	width: 3.5rem;
+	height: auto;
+	aspect-ratio: 4 / 5;
+	border-radius: var(--pico-border-radius);
+}
+
+/* Two performers: smaller, overlapping diagonally. */
+figure.recording > .portraits:has(img + img) img {
+	width: 2.25rem;
+}
+
+figure.recording > .portraits img + img {
+	position: relative;
+	margin: -0.875rem 0 0 1.25rem;
+	box-shadow: 0 0 0 2px var(--pico-background-color);
+}
+
+@media (max-width: 575px) {
+	figure.recording:has(> .portraits) {
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		grid-template-areas: "portrait caption" "player player";
+	}
+
+	figure.recording > .portraits img { width: 2.5rem; }
+	figure.recording > .portraits:has(img + img) img { width: 1.625rem; }
+	figure.recording > .portraits img + img { margin: -0.625rem 0 0 0.875rem; }
+}
+
 figure.recording[data-medium="cylinder"] figcaption::before { content: "Cylinder"; }
 figure.recording[data-medium="disc"] figcaption::before { content: "Disc"; }
 figure.recording[data-medium="roll"] figcaption::before { content: "Piano roll"; }

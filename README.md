@@ -163,6 +163,13 @@ and writes the player markup directly:
 - **Medium:** add `data-medium="cylinder"`, `"disc"` or `"roll"` to a
   `figure.recording` to get a colored rule, a caption tag and a matching
   player accent (colors in `site.css`, `--medium-*`).
+- **Portraits:** add `<div class="portraits">` with one or two `<img>` as
+  the last child of a `figure.recording` (after the player: a `<figcaption>`
+  must be a figure's first or last child). `site.css` shows it in a column
+  left of the caption and player, centered on them; two overlap diagonally.
+  Recordings without one stay flush as before. Images are
+  160×200 crops in the media repo (`https://antoninus.org/media/portraits/`),
+  with `alt=""` since the caption names the performer.
 - The skins follow Pico's `color-scheme`. `public/css/site.css` sets the
   accent to `--pico-primary` and sizes `<audio-skin>`/`<video-skin>`
   (16:9 for video).
