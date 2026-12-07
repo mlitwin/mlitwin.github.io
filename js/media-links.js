@@ -1,9 +1,13 @@
 // Shareable links to individual recordings. Every <figure class="recording" id="…">
 // gets a "#" link in its caption; clicking it copies a URL to the clipboard.
-// Opening a URL with that #id scrolls to the recording, highlights it (via
-// :target in site.css) and tries to start playback. Browsers usually block
-// autoplay with sound on a page someone has just arrived at, so when play() is
-// refused the figure gets a "Press play" hint instead.
+// Opening a URL with that #id scrolls to the recording and tries to start
+// playback. Browsers usually block autoplay with sound on a page someone has
+// just arrived at, so when play() is refused the figure gets a "press play"
+// hint instead.
+//
+// The address bar follows the recording: starting one replaces the URL's #id
+// with its own, without adding a history entry, so the URL can be copied at
+// any time. The "#" link of the recording the URL names gets aria-current.
 //
 // Also: starting one recording pauses any other one on the page. The figure
 // of the recording that is playing gets the class "playing"; one paused partway
@@ -23,7 +27,7 @@
 		link.addEventListener("click", async (event) => {
 			event.preventDefault();
 			const url = new URL(`#${figure.id}`, location.href).href;
-			history.replaceState(null, "", `#${figure.id}`);
+			setCurrent(figure);
 			try {
 				await navigator.clipboard.writeText(url);
 				link.dataset.status = "Link copied";
@@ -35,6 +39,22 @@
 		caption.append(" ", link);
 	});
 
+	// Point the URL at a recording, replacing the current history entry.
+	// replaceState doesn't change :target, so the marker is aria-current.
+	function setCurrent(figure) {
+		if (location.hash !== `#${figure.id}`) history.replaceState(history.state, "", `#${figure.id}`);
+		markCurrent();
+	}
+
+	function markCurrent() {
+		const id = decodeURIComponent(location.hash.slice(1));
+		figures.forEach((figure) => {
+			const link = figure.querySelector(".recording-link");
+			if (figure.id === id) link?.setAttribute("aria-current", "location");
+			else link?.removeAttribute("aria-current");
+		});
+	}
+
 	function media(figure) {
 		return figure.querySelector("audio, video");
 	}
@@ -42,6 +62,7 @@
 	async function playTarget() {
 		const id = decodeURIComponent(location.hash.slice(1));
 		const figure = id && document.getElementById(id);
+		markCurrent();
 		if (!figure || !figure.matches("figure.recording")) return;
 		figure.scrollIntoView({ block: "center" });
 		const element = media(figure);
@@ -67,6 +88,8 @@
 			document.querySelectorAll("figure.recording audio, figure.recording video").forEach((other) => {
 				if (other !== event.target && !other.paused) other.pause();
 			});
+			const figure = event.target.closest?.("figure.recording[id]");
+			if (figure) setCurrent(figure);
 		},
 		true,
 	);

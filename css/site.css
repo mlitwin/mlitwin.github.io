@@ -181,20 +181,6 @@ figure.recording {
 	scroll-margin-top: 2em;
 }
 
-/* Arriving by a deep link: a brief flash, so it doesn't outrank "playing". */
-figure.recording:target {
-	animation: recording-arrive 3s ease-out;
-}
-
-figure.recording.needs-play {
-	background: var(--pico-primary-focus);
-}
-
-@keyframes recording-arrive {
-	from { background: var(--pico-primary-focus); }
-	to { background: transparent; }
-}
-
 /* Recording medium: <figure class="recording" data-medium="cylinder|disc|roll">
    gets a colored rule, a caption tag, and a matching player accent. */
 figure.recording[data-medium="cylinder"] { --medium-color: var(--medium-cylinder); }
@@ -301,14 +287,19 @@ figure.recording[data-medium="roll"] figcaption::before { content: "Piano roll";
 	text-decoration: none;
 }
 
+/* The recording the URL names, whether arrived at or last played. */
+.recording-link[aria-current] {
+	color: var(--pico-primary);
+	font-weight: bold;
+}
+
 .recording-link[data-status]::after {
 	content: " " attr(data-status);
 	font-size: 0.85em;
 }
 
 figure.recording.needs-play figcaption::after {
-	content: "Press play ▶";
-	display: block;
+	content: " press play ▶";
 	color: var(--pico-primary);
-	font-weight: bold;
+	font-size: 0.85em;
 }
