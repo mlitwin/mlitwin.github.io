@@ -149,10 +149,12 @@ and writes the player markup directly:
 - **Deep links:** wrap a player in `<figure class="recording" id="…">`
   with a `<figcaption>`, and add `<script src="/js/media-links.js"></script>`
   after the media bundle. Each figure gets a "#" link that copies
-  `page#id`. Opening that URL scrolls to the figure, highlights it
-  (`:target`), and tries `play()`. Browsers usually block autoplay with sound
-  for a visitor who has just arrived, so the figure then shows "Press play ▶".
-  The script also pauses other recordings when one starts.
+  `page#id`. Opening that URL scrolls to the figure and tries `play()`.
+  Browsers usually block autoplay with sound for a visitor who has just
+  arrived, so the caption then ends "press play ▶". Starting a recording
+  points the URL at it (`history.replaceState`, so no history entries), and
+  the "#" of the recording the URL names is shown in the accent color
+  (`aria-current`). The script also pauses other recordings when one starts.
 - **Speed correction at play time:** add `data-speed-cents="39"` to a
   `<source>` and `media-links.js` plays that source 39 cents faster
   (negative: slower), speed and pitch together: `playbackRate` with
