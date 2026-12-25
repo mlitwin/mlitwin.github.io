@@ -1,0 +1,860 @@
+/*!
+ * simple.css v0.1.1 — MIT
+ * Base styles for plain HTML, themed by --theme-* custom properties.
+ * Everything is in @layer simple, so any unlayered site CSS wins without
+ * matching selectors or using !important. See README.md for the token list.
+ */
+
+@layer simple {
+  /* ── Tokens ──────────────────────────────────────────────────────────
+     Inputs: a site sets these in its own (unlayered) :root rule, with
+     light-dark(<light>, <dark>) where the two schemes differ.
+     Derived: computed from the inputs; override only if the derivation
+     is wrong for a palette. Private helpers are --_name, never public. */
+  :root {
+    color-scheme: light dark;
+
+    /* Colour inputs */
+    --theme-bg: light-dark(#fff, #13171f);
+    --theme-text: light-dark(#373c44, #c2c7d0);
+    --theme-heading: var(--theme-text);
+    --theme-muted: light-dark(#646b79, #7b8495);
+    --theme-border: light-dark(#e7eaf0, #202632);
+    --theme-primary: light-dark(#0172ad, #01aaff);
+    --theme-on-primary: light-dark(#fff, #000);
+    --theme-secondary: light-dark(#525f7a, #969eaf);
+    --theme-on-secondary: light-dark(#fff, #000);
+    --theme-danger: light-dark(#c0392b, #ee7b6f);
+    --theme-success: light-dark(#1e7d45, #4cbb7d);
+    --theme-warning: light-dark(#b45309, #f0a030);
+    --theme-shadow-color: light-dark(#8191b5, #000);
+
+    /* Derived colours. Mixing toward --theme-text darkens in light mode
+       and lightens in dark mode, so one rule serves both schemes. */
+    --theme-primary-hover: color-mix(in oklab, var(--theme-primary), var(--theme-text) 25%);
+    --theme-primary-underline: color-mix(in oklab, var(--theme-primary) 50%, transparent);
+    --theme-focus: color-mix(in oklab, var(--theme-primary) 50%, transparent);
+    --theme-surface: color-mix(in oklab, var(--theme-text) 4%, var(--theme-bg));
+    --theme-control-border: color-mix(in oklab, var(--theme-text) 25%, var(--theme-bg));
+    --theme-mark-bg: color-mix(in oklab, var(--theme-warning) 30%, var(--theme-bg));
+
+    /* Pico's soft, wide card shadow: no visible edge, just depth. */
+    --theme-shadow:
+      0.0145rem 0.029rem 0.174rem color-mix(in oklab, var(--theme-shadow-color) 1.7%, transparent),
+      0.0335rem 0.067rem 0.402rem color-mix(in oklab, var(--theme-shadow-color) 2.4%, transparent),
+      0.0625rem 0.125rem 0.75rem color-mix(in oklab, var(--theme-shadow-color) 3%, transparent),
+      0.1125rem 0.225rem 1.35rem color-mix(in oklab, var(--theme-shadow-color) 3.6%, transparent),
+      0.2085rem 0.417rem 2.502rem color-mix(in oklab, var(--theme-shadow-color) 4.3%, transparent),
+      0.5rem 1rem 6rem color-mix(in oklab, var(--theme-shadow-color) 6%, transparent),
+      0 0 0 0.0625rem color-mix(in oklab, var(--theme-shadow-color) 1.5%, transparent);
+
+    /* Type */
+    --theme-font-family:
+      system-ui, "Segoe UI", roboto, helvetica, arial, sans-serif,
+      "Apple Color Emoji", "Segoe UI Emoji";
+    --theme-font-mono:
+      ui-monospace, sfmono-regular, "SF Mono", menlo, consolas,
+      "Liberation Mono", monospace;
+
+    /* Grows from 100% on phones to 131.25% on wide screens, matching Pico
+       (125%, 20px) at a 1280px viewport. */
+    --theme-font-size: clamp(100%, 0.75rem + 0.625vw, 131.25%);
+    --theme-line-height: 1.5;
+
+    /* Spacing and shape */
+    --theme-space: 1rem;
+    --theme-radius: 0.25rem;
+    --theme-border-width: 0.0625rem;
+    --theme-outline-width: 0.125rem;
+    --theme-control-padding-block: 0.75rem;
+    --theme-control-padding-inline: 1rem;
+    --theme-container-width: 60rem;
+    --theme-transition: 0.2s ease-in-out;
+  }
+
+  /* data-theme forces a scheme; absent or "auto" follows the OS. */
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* ── Document ────────────────────────────────────────────────────── */
+
+  /* inherit, not border-box, so a component can switch its own subtree.
+     Must come before the html rule, which sets the value inherited. */
+  :where(*),
+  :where(*)::before,
+  :where(*)::after {
+    box-sizing: inherit;
+  }
+
+  :where(html) {
+    box-sizing: border-box;
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    font-family: var(--theme-font-family);
+    font-size: var(--theme-font-size);
+    line-height: var(--theme-line-height);
+    accent-color: var(--theme-primary);
+    text-underline-offset: 0.1rem;
+    overflow-wrap: break-word;
+    tab-size: 4;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(body) {
+    inline-size: 100%;
+    margin: 0;
+  }
+
+  :where(body > header, body > main, body > footer) {
+    padding-block: var(--theme-space);
+  }
+
+  :where(section) {
+    margin-block-end: var(--theme-space);
+  }
+
+  .container {
+    inline-size: min(100% - 2 * var(--theme-space), var(--theme-container-width));
+    margin-inline: auto;
+  }
+
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--theme-primary) 25%, transparent);
+  }
+
+  /* ── Typography ──────────────────────────────────────────────────── */
+  :where(address, blockquote, dl, ol, p, pre, table, ul) {
+    margin-block: 0 var(--theme-space);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    margin-block: 0 var(--theme-space);
+    color: var(--theme-heading);
+    font-family: inherit;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  :where(h1) { --_space-top: 3rem; font-size: 2rem; line-height: 1.125; }
+  :where(h2) { --_space-top: 2.625rem; font-size: 1.75rem; line-height: 1.15; }
+  :where(h3) { --_space-top: 2.25rem; font-size: 1.5rem; line-height: 1.175; }
+  :where(h4) { --_space-top: 1.875rem; font-size: 1.25rem; line-height: 1.2; }
+  :where(h5) { --_space-top: 1.6875rem; font-size: 1.125rem; line-height: 1.225; }
+  :where(h6) { --_space-top: 1.5rem; font-size: 1rem; line-height: 1.25; }
+
+  /* Extra room above a heading only when it follows body content. */
+  :where(article, address, blockquote, dl, figure, form, ol, p, pre, table, ul)
+    ~ :where(h1, h2, h3, h4, h5, h6) {
+    margin-block-start: var(--_space-top);
+  }
+
+  :where(ol, ul) :where(li) {
+    margin-block-end: calc(var(--theme-space) * 0.25);
+  }
+
+  :where(dl, ol, ul) :where(dl, ol, ul) {
+    margin-block: calc(var(--theme-space) * 0.25) 0;
+  }
+
+  :where(ul > li) {
+    list-style: square;
+  }
+
+  :where(b, strong) {
+    font-weight: bolder;
+  }
+
+  :where(small) {
+    font-size: 0.875em;
+  }
+
+  :where(sub, sup) {
+    position: relative;
+    font-size: 0.75em;
+    line-height: 0;
+    vertical-align: baseline;
+  }
+
+  :where(sub) { inset-block-end: -0.25em; }
+  :where(sup) { inset-block-start: -0.5em; }
+
+  :where(mark) {
+    padding: 0.125rem 0.25rem;
+    background-color: var(--theme-mark-bg);
+    color: var(--theme-text);
+  }
+
+  :where(abbr[title]) {
+    border-block-end: 1px dotted;
+    text-decoration: none;
+    cursor: help;
+  }
+
+  :where(ins) {
+    color: var(--theme-success);
+    text-decoration: none;
+  }
+
+  :where(del) {
+    color: var(--theme-danger);
+  }
+
+  :where(blockquote) {
+    margin-block: var(--theme-space);
+    margin-inline: 0;
+    padding: var(--theme-space);
+    border-inline-start: 0.25rem solid var(--theme-border);
+
+    & :where(footer) {
+      margin-block-start: calc(var(--theme-space) * 0.5);
+      color: var(--theme-muted);
+    }
+  }
+
+  :where(hr) {
+    block-size: 0;
+    margin-block: var(--theme-space);
+    border: 0;
+    border-block-start: 1px solid var(--theme-border);
+    color: inherit;
+  }
+
+  /* ── Links ───────────────────────────────────────────────────────── */
+  :where(a:not([role="button"])) {
+    color: var(--theme-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--theme-primary-underline);
+    text-underline-offset: 0.125em;
+    transition:
+      color var(--theme-transition),
+      text-decoration-color var(--theme-transition);
+
+    &:where(:hover, :active, [aria-current]:not([aria-current="false"])) {
+      color: var(--theme-primary-hover);
+      text-decoration-color: currentcolor;
+    }
+
+    &:focus-visible {
+      border-radius: var(--theme-radius);
+      outline: var(--theme-outline-width) solid var(--theme-focus);
+      outline-offset: 0.125rem;
+    }
+  }
+
+  /* ── Code ────────────────────────────────────────────────────────── */
+  :where(pre, code, kbd, samp) {
+    border-radius: var(--theme-radius);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    font-family: var(--theme-font-mono);
+    font-size: 0.875em;
+  }
+
+  :where(code, kbd, samp) {
+    padding: 0.125em 0.375em;
+  }
+
+  :where(pre) {
+    display: block;
+    overflow-x: auto;
+    line-height: var(--theme-line-height);
+
+    & > :where(code, samp) {
+      display: block;
+      padding: var(--theme-space);
+      background: none;
+      font-size: inherit;
+    }
+  }
+
+  :where(kbd) {
+    background-color: var(--theme-text);
+    color: var(--theme-bg);
+    font-weight: bolder;
+  }
+
+  /* ── Tables ──────────────────────────────────────────────────────── */
+  :where(table) {
+    inline-size: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    text-indent: 0;
+  }
+
+  :where(th, td) {
+    padding: calc(var(--theme-space) * 0.5) var(--theme-space);
+    border-block-end: var(--theme-border-width) solid var(--theme-border);
+    text-align: start;
+  }
+
+  :where(thead) :where(th, td) {
+    border-block-end-width: 0.1875rem;
+    font-weight: 600;
+  }
+
+  :where(tfoot) :where(th, td) {
+    border-block: 0.1875rem solid var(--theme-border) 0;
+    font-weight: 600;
+  }
+
+  /* ── Media and figures ───────────────────────────────────────────── */
+  :where(audio, canvas, iframe, img, svg, video) {
+    vertical-align: middle;
+  }
+
+  :where(img) {
+    max-inline-size: 100%;
+    block-size: auto;
+    border-style: none;
+  }
+
+  :where(iframe) {
+    border-style: none;
+  }
+
+  :where(svg:not([fill])) {
+    fill: currentcolor;
+  }
+
+  :where(figure) {
+    margin: 0;
+  }
+
+  :where(figcaption) {
+    padding-block: calc(var(--theme-space) * 0.5);
+    color: var(--theme-muted);
+  }
+
+  /* ── Buttons ─────────────────────────────────────────────────────────
+     Variants set --_base/--_hover/--_on; the button paints from those. */
+  :where(button, [type="submit"], [type="reset"], [type="button"], [role="button"]) {
+    --_base: var(--theme-primary);
+    --_hover: var(--theme-primary-hover);
+    --_on: var(--theme-on-primary);
+    --_bg: var(--_base);
+    --_fg: var(--_on);
+    --_border: var(--_base);
+
+    display: inline-block;
+    margin: 0;
+    padding: var(--theme-control-padding-block) var(--theme-control-padding-inline);
+    border: var(--theme-border-width) solid var(--_border);
+    border-radius: var(--theme-radius);
+    background-color: var(--_bg);
+    color: var(--_fg);
+    font: inherit;
+    font-size: 1rem;
+    line-height: var(--theme-line-height);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--theme-transition),
+      border-color var(--theme-transition),
+      color var(--theme-transition);
+
+    &:where(:hover, :active, [aria-current]:not([aria-current="false"])):not(:disabled) {
+      --_bg: var(--_hover);
+      --_border: var(--_hover);
+    }
+
+    &:focus-visible {
+      outline: var(--theme-outline-width) solid var(--theme-focus);
+      outline-offset: 0.125rem;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  :where(input:is([type="submit"], [type="reset"], [type="button"])) {
+    margin-block-end: var(--theme-space);
+  }
+
+  :where(button, [type="submit"], [type="reset"], [type="button"], [role="button"]).secondary,
+  :where([type="reset"]) {
+    --_base: var(--theme-secondary);
+    --_hover: color-mix(in oklab, var(--theme-secondary), var(--theme-text) 25%);
+    --_on: var(--theme-on-secondary);
+  }
+
+  :where(button, [type="submit"], [type="reset"], [type="button"], [role="button"]).outline {
+    --_bg: transparent;
+    --_fg: var(--_base);
+
+    &:where(:hover, :active, [aria-current]:not([aria-current="false"])):not(:disabled) {
+      --_bg: transparent;
+      --_fg: var(--_hover);
+    }
+  }
+
+  :where([type="file"])::file-selector-button {
+    margin-inline-end: var(--theme-space);
+    padding: calc(var(--theme-control-padding-block) * 0.5) var(--theme-control-padding-inline);
+    border: var(--theme-border-width) solid var(--theme-secondary);
+    border-radius: var(--theme-radius);
+    background-color: var(--theme-secondary);
+    color: var(--theme-on-secondary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* ── Form controls ───────────────────────────────────────────────── */
+  :where(input, select, textarea, optgroup) {
+    margin: 0;
+    font: inherit;
+    font-size: 1rem;
+    line-height: var(--theme-line-height);
+    letter-spacing: inherit;
+  }
+
+  :where(fieldset) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0 0 var(--theme-space);
+    padding: 0;
+    border: 0;
+  }
+
+  :where(label, legend) {
+    display: block;
+    margin-block-end: calc(var(--theme-space) * 0.375);
+  }
+
+  :where(legend) {
+    padding: 0;
+    margin-block-end: calc(var(--theme-space) * 0.5);
+  }
+
+  /* Text-like inputs, select and textarea share one look. */
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"],
+      [type="submit"], [type="reset"], [type="button"], [type="color"], [type="image"]),
+    select,
+    textarea
+  ) {
+    display: block;
+    inline-size: 100%;
+    margin-block-end: var(--theme-space);
+    padding: var(--theme-control-padding-block) var(--theme-control-padding-inline);
+    border: var(--theme-border-width) solid var(--theme-control-border);
+    border-radius: var(--theme-radius);
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+    transition:
+      border-color var(--theme-transition),
+      outline-color var(--theme-transition);
+
+    &::placeholder {
+      color: var(--theme-muted);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      border-color: var(--theme-primary);
+      outline: var(--theme-outline-width) solid var(--theme-focus);
+      outline-offset: 0;
+    }
+
+    &:where([aria-invalid="true"], :user-invalid) {
+      border-color: var(--theme-danger);
+    }
+
+    &:where([aria-invalid="false"]) {
+      border-color: var(--theme-success);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  :where(textarea) {
+    resize: vertical;
+  }
+
+  :where(input[type="checkbox"], input[type="radio"]) {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-block: 0;
+    margin-inline: 0 0.5em;
+    vertical-align: -0.25em;
+  }
+
+  :where(input[type="range"]) {
+    inline-size: 100%;
+  }
+
+  :where(input[type="file"]) {
+    display: block;
+    margin-block-end: var(--theme-space);
+  }
+
+  /* role="group": controls joined edge to edge in one row. */
+  :where([role="group"]) {
+    display: inline-flex;
+    inline-size: 100%;
+    margin: 0 0 var(--theme-space);
+    padding: 0;
+    border: 0;
+    vertical-align: middle;
+
+    & > * {
+      position: relative;
+      flex: 1 1 auto;
+      margin-block-end: 0;
+    }
+
+    & > :where(button, [type="submit"], [type="reset"], [type="button"], [role="button"]) {
+      flex: 0 0 auto;
+      inline-size: auto;
+      padding-inline: calc(var(--theme-control-padding-inline) * 2);
+    }
+
+    & > :not(:first-child) {
+      margin-inline-start: calc(var(--theme-border-width) * -1);
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    & > :not(:last-child) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    & > :focus-visible {
+      z-index: 2;
+    }
+  }
+
+  /* ── Details ─────────────────────────────────────────────────────── */
+  :where(details) {
+    display: block;
+    margin-block-end: var(--theme-space);
+  }
+
+  :where(details > summary) {
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--theme-radius);
+      outline: var(--theme-outline-width) solid var(--theme-focus);
+    }
+  }
+
+  :where(details[open] > summary) {
+    margin-block-end: calc(var(--theme-space) * 0.5);
+  }
+
+  /* details.dropdown: summary + ul as a menu panel under the trigger.
+     Light dismiss (Esc, outside click) is the page's job. */
+  :where(details.dropdown) {
+    position: relative;
+
+    & > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: var(--theme-control-padding-block) var(--theme-control-padding-inline);
+      border: var(--theme-border-width) solid var(--theme-control-border);
+      border-radius: var(--theme-radius);
+      background-color: var(--theme-surface);
+      list-style: none;
+      white-space: nowrap;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: "";
+        flex-shrink: 0;
+        inline-size: 1rem;
+        block-size: 1rem;
+        background-color: currentcolor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat;
+        opacity: 0.6;
+      }
+    }
+
+    &[open] > summary {
+      margin-block-end: 0;
+
+      &::after {
+        rotate: 180deg;
+      }
+    }
+
+    & > summary + ul {
+      position: absolute;
+      z-index: 99;
+      inset-inline-start: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      inline-size: 100%;
+      min-inline-size: fit-content;
+      margin: var(--theme-outline-width) 0 0;
+      padding-block: calc(var(--theme-control-padding-block) * 0.5);
+      padding-inline: 0;
+      border: var(--theme-border-width) solid var(--theme-border);
+      border-radius: var(--theme-radius);
+      background-color: var(--theme-bg);
+      box-shadow: var(--theme-shadow);
+      color: var(--theme-text);
+      list-style: none;
+      white-space: nowrap;
+
+      & li {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      & li :where(a) {
+        display: block;
+        margin: 0;
+        padding: calc(var(--theme-control-padding-block) * 0.5) var(--theme-control-padding-inline);
+        color: inherit;
+        text-decoration: none;
+
+        &:where(:hover, :focus-visible, [aria-current]:not([aria-current="false"])) {
+          background-color: var(--theme-surface);
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(details.dropdown) > summary::after {
+      transition: rotate var(--theme-transition);
+    }
+  }
+
+  /* ── Nav: lists laid out in a row, first and last pushed apart ───── */
+  :where(nav) {
+    --_nav-space-block: 1rem;
+    --_nav-space-inline: 0.5rem;
+
+    display: flex;
+    justify-content: space-between;
+
+    & :where(ol, ul) {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & :where(ol, ul):first-of-type {
+      margin-inline-start: calc(var(--_nav-space-inline) * -1);
+    }
+
+    & :where(ol, ul):last-of-type {
+      margin-inline-end: calc(var(--_nav-space-inline) * -1);
+    }
+
+    & :where(li) {
+      display: inline-block;
+      margin: 0;
+      padding: var(--_nav-space-block) var(--_nav-space-inline);
+    }
+
+    & :where(li) :where(a, [role="link"]) {
+      display: inline-block;
+      margin: calc(var(--_nav-space-inline) * -1);
+      padding: var(--_nav-space-inline);
+      border-radius: var(--theme-radius);
+
+      &:not(:hover) {
+        text-decoration: none;
+      }
+    }
+
+    /* A dropdown trigger in a nav lines up with the links beside it. */
+    & :where(details.dropdown) {
+      margin: 0;
+
+      & > summary {
+        margin: calc(var(--_nav-space-inline) * -1);
+        padding: var(--_nav-space-inline);
+        border-color: transparent;
+        background-color: transparent;
+      }
+
+      &[open] > summary {
+        margin-block-end: calc(var(--_nav-space-inline) * -1);
+      }
+    }
+
+    /* In the last list (the end of the bar) the panel opens toward the
+       start, so it doesn't run off the edge of the page. */
+    & :where(ol, ul):last-of-type :where(details.dropdown) > summary + ul {
+      inset-inline: auto 0;
+    }
+  }
+
+  /* ── Article as a card ───────────────────────────────────────────── */
+  :where(article) {
+    margin-block-end: var(--theme-space);
+    padding: var(--theme-space);
+    border-radius: var(--theme-radius);
+    background-color: var(--theme-bg);
+    box-shadow: var(--theme-shadow);
+
+    & > :where(header, footer) {
+      margin-inline: calc(var(--theme-space) * -1);
+      padding: calc(var(--theme-space) * 0.66) var(--theme-space);
+      background-color: var(--theme-surface);
+    }
+
+    & > :where(header) {
+      margin-block: calc(var(--theme-space) * -1) var(--theme-space);
+      border-block-end: var(--theme-border-width) solid var(--theme-border);
+      border-start-start-radius: var(--theme-radius);
+      border-start-end-radius: var(--theme-radius);
+    }
+
+    & > :where(footer) {
+      margin-block: var(--theme-space) calc(var(--theme-space) * -1);
+      border-block-start: var(--theme-border-width) solid var(--theme-border);
+      border-end-start-radius: var(--theme-radius);
+      border-end-end-radius: var(--theme-radius);
+    }
+  }
+
+  /* ── Dialog ──────────────────────────────────────────────────────────
+     Open with showModal(). A dialog whose child is an <article> lets the
+     article be the card; a bare dialog draws its own box. */
+  :where(dialog) {
+    max-inline-size: min(100% - 2 * var(--theme-space), 44rem);
+    max-block-size: calc(100dvh - 2 * var(--theme-space));
+    padding: var(--theme-space);
+    border: var(--theme-border-width) solid var(--theme-border);
+    border-radius: var(--theme-radius);
+    background-color: var(--theme-bg);
+    box-shadow: var(--theme-shadow);
+    color: var(--theme-text);
+  }
+
+  :where(dialog:modal) {
+    overscroll-behavior: contain;
+  }
+
+  :where(dialog)::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: color-mix(in oklab, var(--theme-bg, Canvas) 75%, transparent);
+    backdrop-filter: blur(0.375rem);
+  }
+
+  :where(dialog:has(> article)) {
+    inline-size: min(100% - 2 * var(--theme-space), 44rem);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  :where(dialog > article) {
+    max-block-size: calc(100dvh - 2 * var(--theme-space));
+    margin: 0;
+    overflow: auto;
+
+    & > :where(header) {
+      display: flow-root;
+
+      & > * {
+        margin-block-end: 0;
+      }
+    }
+
+    & > :where(footer) {
+      text-align: end;
+
+      & :where(button, [role="button"]) {
+        margin-block-end: 0;
+      }
+
+      & :where(button, [role="button"]) + :where(button, [role="button"]) {
+        margin-inline-start: calc(var(--theme-space) * 0.5);
+      }
+    }
+  }
+
+  /* Close control: <button rel="prev" aria-label="Close"> or .close. */
+  :where(dialog > article) :where(.close, :is(a, button)[rel="prev"]) {
+    float: inline-end;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block: 0.25rem;
+    margin-inline: var(--theme-space) 0;
+    padding: 0;
+    border: 0;
+    background-color: currentcolor;
+    color: var(--theme-text);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0.5;
+
+    &:where(:hover, :focus-visible) {
+      opacity: 1;
+    }
+  }
+
+  /* ── Loading: aria-busy="true" shows a spinner before the content ── */
+
+  /* A busy table dims instead: a ::before box would become a stray cell. */
+  :where([aria-busy="true"]:not(input, select, textarea, html, form, table))::before {
+    content: "";
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    border: 0.15em solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.125em;
+    opacity: 0.6;
+    animation: theme-spin 0.75s linear infinite;
+  }
+
+  :where([aria-busy="true"]:not(:empty))::before {
+    margin-inline-end: 0.5em;
+  }
+
+  :where([aria-busy="true"]) {
+    cursor: progress;
+  }
+
+  :where(table[aria-busy="true"]) {
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([aria-busy="true"])::before {
+      animation-duration: 2s;
+    }
+  }
+
+  @keyframes theme-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+}

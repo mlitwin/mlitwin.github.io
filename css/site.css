@@ -1,73 +1,20 @@
-/* Theme: Harbor (cool slate + teal) */
-:root:not([data-theme="dark"]) {
-	--pico-background-color: #eef2f3;
-	--pico-color: #212b2e;
-	--pico-muted-color: #5c6b6e;
-	--pico-muted-border-color: #c9d6d6;
+/* Theme: Harbor (cool slate + teal), as simple.css --theme-* tokens.
+   light-dark(<light>, <dark>) follows the OS colour scheme; data-theme="light"
+   or "dark" on <html> forces one, and "auto" (or no attribute) follows the OS.
+   Other simple.css colours (focus ring, underline, surfaces) derive from these. */
+:root {
+	--theme-bg: light-dark(#eef2f3, #101a1c);
+	--theme-text: light-dark(#212b2e, #d9e4e2);
+	--theme-muted: light-dark(#5c6b6e, #8fa8a4);
+	--theme-border: light-dark(#c9d6d6, #2a3d3d);
+	--theme-primary: light-dark(#0f766e, #14b8a6);
+	--theme-primary-hover: light-dark(#0c5c56, #2dd4bf);
+	--theme-on-primary: light-dark(#ffffff, #06211d);
 
-	--pico-primary: #0f766e;
-	--pico-primary-background: #0f766e;
-	--pico-primary-border: var(--pico-primary-background);
-	--pico-primary-underline: rgba(15, 118, 110, 0.5);
-	--pico-primary-hover: #0c5c56;
-	--pico-primary-hover-background: #0c5c56;
-	--pico-primary-hover-border: var(--pico-primary-hover-background);
-	--pico-primary-hover-underline: var(--pico-primary-hover);
-	--pico-primary-focus: rgba(15, 118, 110, 0.375);
-	--pico-primary-inverse: #ffffff;
-
-	--medium-cylinder: #92400e;
-	--medium-disc: #334155;
-	--medium-roll: #6d28d9;
-	--medium-text: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme]) {
-		--pico-background-color: #101a1c;
-		--pico-color: #d9e4e2;
-		--pico-muted-color: #8fa8a4;
-		--pico-muted-border-color: #2a3d3d;
-
-		--pico-primary: #14b8a6;
-		--pico-primary-background: #14b8a6;
-		--pico-primary-border: var(--pico-primary-background);
-		--pico-primary-underline: rgba(20, 184, 166, 0.5);
-		--pico-primary-hover: #2dd4bf;
-		--pico-primary-hover-background: #2dd4bf;
-		--pico-primary-hover-border: var(--pico-primary-hover-background);
-		--pico-primary-hover-underline: var(--pico-primary-hover);
-		--pico-primary-focus: rgba(20, 184, 166, 0.375);
-		--pico-primary-inverse: #06211d;
-
-	--medium-cylinder: #f59e0b;
-	--medium-disc: #94a3b8;
-	--medium-roll: #a78bfa;
-	--medium-text: #101a1c;
-	}
-}
-
-[data-theme="dark"] {
-	--pico-background-color: #101a1c;
-	--pico-color: #d9e4e2;
-	--pico-muted-color: #8fa8a4;
-	--pico-muted-border-color: #2a3d3d;
-
-	--pico-primary: #14b8a6;
-	--pico-primary-background: #14b8a6;
-	--pico-primary-border: var(--pico-primary-background);
-	--pico-primary-underline: rgba(20, 184, 166, 0.5);
-	--pico-primary-hover: #2dd4bf;
-	--pico-primary-hover-background: #2dd4bf;
-	--pico-primary-hover-border: var(--pico-primary-hover-background);
-	--pico-primary-hover-underline: var(--pico-primary-hover);
-	--pico-primary-focus: rgba(20, 184, 166, 0.375);
-	--pico-primary-inverse: #06211d;
-
-	--medium-cylinder: #f59e0b;
-	--medium-disc: #94a3b8;
-	--medium-roll: #a78bfa;
-	--medium-text: #101a1c;
+	--medium-cylinder: light-dark(#92400e, #f59e0b);
+	--medium-disc: light-dark(#334155, #94a3b8);
+	--medium-roll: light-dark(#6d28d9, #a78bfa);
+	--medium-text: light-dark(#ffffff, #101a1c);
 }
 
 main.container {
@@ -75,7 +22,7 @@ main.container {
 }
 
 article header p {
-	color: var(--pico-muted-color);
+	color: var(--theme-muted);
 	font-size: 0.875em;
 }
 
@@ -99,7 +46,7 @@ img {
 	gap: 0.5em 1em;
 	margin-top: 2em;
 	padding-top: 1em;
-	border-top: 1px dashed var(--pico-muted-border-color);
+	border-top: 1px dashed var(--theme-border);
 }
 
 .links-nextprev > :last-child {
@@ -111,9 +58,9 @@ img {
 	display: inline-block;
 	margin-left: 0.25em;
 	padding: 0 0.5em;
-	border: 1px solid var(--pico-muted-border-color);
+	border: 1px solid var(--theme-border);
 	border-radius: 1em;
-	color: var(--pico-muted-color);
+	color: var(--theme-muted);
 	font-size: 0.75em;
 	white-space: nowrap;
 	vertical-align: 0.1em;
@@ -137,7 +84,7 @@ article header .ai-note {
 
 .picture-box {
 	display: block;
-	background: var(--pico-muted-border-color);
+	background: var(--theme-border);
 	padding: 1em;
 	border-radius: 1em;
 	flex-shrink: 0;
@@ -151,16 +98,16 @@ article header .ai-note {
 
 figure > blockquote {
 	margin-bottom: 0;
-	padding-bottom: calc(var(--pico-spacing) / 2)
+	padding-bottom: calc(var(--theme-space) / 2)
 }
 
 /* Video.js players (see /lib/media-audio.js, /lib/media-video.js). The skins
-   read the inherited color-scheme Pico sets; only the accent is ours. */
+   read the inherited color-scheme simple.css sets; only the accent is ours. */
 audio-skin, video-skin {
 	display: block;
 	width: 100%;
-	--media-accent-color: var(--pico-primary);
-	--media-accent-text-color: var(--pico-primary-inverse);
+	--media-accent-color: var(--theme-primary);
+	--media-accent-text-color: var(--theme-on-primary);
 }
 
 video-skin {
@@ -168,7 +115,7 @@ video-skin {
 }
 
 figure.recording {
-	margin-bottom: var(--pico-spacing);
+	margin-bottom: var(--theme-space);
 }
 
 figure.recording figcaption {
@@ -191,7 +138,7 @@ figure.recording[data-medium] {
 	--medium-text-color: var(--medium-text);
 	padding: 0.25em 0 0.25em 0.75em;
 	border-left: 4px solid var(--medium-color);
-	border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0;
+	border-radius: 0 var(--theme-radius) var(--theme-radius) 0;
 }
 
 figure.recording[data-medium] audio-skin {
@@ -215,12 +162,12 @@ figure.recording[data-medium] figcaption::before {
 /* Playback state (classes set by /js/media-links.js): the recording that is
    playing stands out in its medium color; one paused partway is marked faintly. */
 figure.recording.started {
-	background: color-mix(in srgb, var(--medium-color, var(--pico-primary)) 6%, transparent);
+	background: color-mix(in srgb, var(--medium-color, var(--theme-primary)) 6%, transparent);
 }
 
 figure.recording.playing {
-	background: color-mix(in srgb, var(--medium-color, var(--pico-primary)) 16%, transparent);
-	outline: 2px solid var(--medium-color, var(--pico-primary));
+	background: color-mix(in srgb, var(--medium-color, var(--theme-primary)) 16%, transparent);
+	outline: 2px solid var(--medium-color, var(--theme-primary));
 	outline-offset: -1px;
 }
 
@@ -250,7 +197,7 @@ figure.recording > .portraits img {
 	width: 3.5rem;
 	height: auto;
 	aspect-ratio: 4 / 5;
-	border-radius: var(--pico-border-radius);
+	border-radius: var(--theme-radius);
 }
 
 /* Two performers: smaller, overlapping diagonally. */
@@ -264,7 +211,7 @@ figure.recording > .portraits a + a {
 }
 
 figure.recording > .portraits a + a img {
-	box-shadow: 0 0 0 2px var(--pico-background-color);
+	box-shadow: 0 0 0 2px var(--theme-bg);
 }
 
 @media (max-width: 575px) {
@@ -283,13 +230,13 @@ figure.recording[data-medium="disc"] figcaption::before { content: "Disc"; }
 figure.recording[data-medium="roll"] figcaption::before { content: "Piano roll"; }
 
 .recording-link {
-	color: var(--pico-muted-color);
+	color: var(--theme-muted);
 	text-decoration: none;
 }
 
 /* The recording the URL names, whether arrived at or last played. */
 .recording-link[aria-current] {
-	color: var(--pico-primary);
+	color: var(--theme-primary);
 	font-weight: bold;
 }
 
@@ -300,6 +247,6 @@ figure.recording[data-medium="roll"] figcaption::before { content: "Piano roll";
 
 figure.recording.needs-play figcaption::after {
 	content: " press play ▶";
-	color: var(--pico-primary);
+	color: var(--theme-primary);
 	font-size: 0.85em;
 }
