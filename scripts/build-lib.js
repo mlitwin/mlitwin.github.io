@@ -27,9 +27,11 @@ async function bundleToString(contents) {
 	return result.outputFiles[0].text;
 }
 
-// --- PicoCSS: standalone, for plain pages (home/blog/resume/404) ---
-const picoCss = read("@picocss/pico/css/pico.min.css");
-writeFileSync(path.join(lib, "pico.min.css"), picoCss);
+// --- simple.css (github:mlitwin/simple-css): standalone, for plain pages
+// (home/blog/resume/404). It is all in @layer simple, so every unlayered
+// stylesheet after it (katex, prism, site.css) wins regardless of order. ---
+const simpleCss = read("simple-css/simple.css");
+writeFileSync(path.join(lib, "simple.css"), simpleCss);
 
 // --- KaTeX fonts: referenced by relative "fonts/..." url()s in katex.min.css,
 // so they must sit next to whatever CSS file embeds those rules. ---
@@ -39,8 +41,8 @@ cpSync(
 	{ recursive: true }
 );
 
-// --- post.css: pico + katex + prism theme, concatenated for post pages.
-// Order matters for cascade: pico first (base), then katex/prism on top. ---
+// --- post.css: simple.css + katex + prism theme, concatenated for post pages.
+// simple.css is layered, so katex/prism override it wherever they overlap. ---
 const katexCss = read("katex/dist/katex.min.css");
 const prismCss = read("prismjs/themes/prism-okaidia.css");
 // Video.js's global.css is tiny; it lets players reserve their layout before
@@ -48,7 +50,7 @@ const prismCss = read("prismjs/themes/prism-okaidia.css");
 const videojsGlobalCss = read("@videojs/html/dist/default/define/global.css");
 writeFileSync(
 	path.join(lib, "post.css"),
-	[picoCss, katexCss, prismCss, videojsGlobalCss].join("\n")
+	[simpleCss, katexCss, prismCss, videojsGlobalCss].join("\n")
 );
 
 // --- vendor.js: katex + katex-auto-render + prism + heading-anchors,
